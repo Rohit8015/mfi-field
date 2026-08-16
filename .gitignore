@@ -30,3 +30,8 @@ pnpm-debug.log*
 
 # Impeccable local-only config
 .impeccable/config.local.json
+
+# Agent / editor tooling installed into the project (not part of the app)
+.claude/
+.codex/
+.impeccable/
