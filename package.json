@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:streamlit": "vite build && node scripts/bundle-streamlit.mjs",
+    "build:streamlit": "node scripts/bundle-streamlit.mjs",
     "train": "node scripts/train-risk-model.mjs",
     "lint": "oxlint",
     "preview": "vite preview"
