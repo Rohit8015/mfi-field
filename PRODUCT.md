@@ -35,7 +35,10 @@ The workflow it depicts spans two tracks, entered from a role-selector splash:
 
 - **The eight-screen flow order is fixed.** The two tracks and their sequence are the assignment deliverable and must not be re-cut, merged, or reordered. Screen 0 (splash / role selector) sits ahead of them as the entry point.
 - Everything is simulated. No backend, no API, no database, no network calls. The camera, GPS, fingerprint reader, borrower SMS and manager notifications are scripted; every borrower, coordinate and timestamp is a hard-coded literal in `src/data/mockData.js`.
-- **The risk score is computed, not typed.** Six weighted signals (loan-size jump ×3, household loan count ×2.5, FOIR proximity ×2, activity-amount mismatch ×1.5, borrower tenure ×0.5, co-borrower pattern ×1.5), each scored 0–3, normalised as `(raw / 33) × 10`. Bands: 0–3.0 low, 3.1–6.0 medium, 6.1–10 high. The model is deliberately not ML — it must be explainable to a borrower, auditable under RBI fair-lending rules, and workable on a few hundred applications per branch per month. Screen copy must stay consistent with what the model computes.
+- **The risk score is computed, not typed.** Two layers over the same six signals (loan-size jump, household loan count, FOIR proximity, activity-amount mismatch, borrower tenure, co-borrower pattern), each scored 0–3:
+  - **Deterministic score** — a hand-weighted linear scorecard (weights ×3, ×2.5, ×2, ×1.5, ×0.5, ×1.5), normalised `(raw / 33) × 10`. Bands: 0–3.0 low, 3.1–6.0 medium, 6.1–10 high.
+  - **Diversion probability** — a logistic-regression model whose coefficients are fitted OFFLINE on synthetic data by `scripts/train-risk-model.mjs` (`npm run train`, seeded and reproducible) and shipped as `src/data/riskModel.json`. The app only applies the fixed coefficients, so inference is deterministic and explainable (each coefficient is an odds-ratio in log space). There is no ML at runtime, no training data from real borrowers, and no Gen AI — an LLM would break determinism, explainability, and the RBI fair-lending audit story. The model must stay explainable to a borrower and auditable; the UI labels it illustrative.
+  - Screen copy must stay consistent with what both layers compute.
 - Demo affordances exist so an evaluator can reach any state without restarting: risk-band switch (high / medium / low), GPS match/mismatch toggle, operator match/mismatch toggle, task-list empty-state toggle, and a floating ☰ menu that jumps to any screen. The operator toggle determines which version of the result screen renders.
 - Stack is already established: Vite + React, Tailwind CSS, react-router-dom (HashRouter), lucide-react. No other runtime dependencies.
 - Mobile-first: a fixed 390px-wide viewport inside a 40px-radius phone frame with a mock device status bar. All tap targets clear 44px.
@@ -57,7 +60,7 @@ Future work must not add testimonials, benchmarks, adoption figures, accuracy cl
 
 1. **Comprehension over completeness.** The evaluator has minutes, not an onboarding session. Anything that does not help them follow the officer's workflow is a cost.
 2. **Show the failure path, not just the happy path.** The intervention's value only becomes visible when a check fails — mismatch states are the argument, not an edge case.
-3. **Explainable beats clever.** Every score must decompose into signals a manager could read aloud to a borrower. No black boxes.
+3. **Explainable beats clever.** Every score and probability must decompose into signals a manager could read aloud to a borrower. Logistic regression is welcome because its coefficients are readable; Gen AI scoring is not, because "the model said so" fails an audit.
 4. **Plausible beats impressive.** The workflow must read as something a real field officer could do on a real visit with the phone they already carry.
 5. **Never fake authority.** Invented data stays visibly illustrative; no claim may imply real bank data, real research, or a real pilot.
 6. **Every state reachable in one tap.** An evaluator who asks "what about X?" should see X immediately, without replaying the flow.

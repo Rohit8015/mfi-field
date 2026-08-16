@@ -5,12 +5,19 @@ import Screen from '../components/Screen'
 import ScoreRing from '../components/ScoreRing'
 import TopBar from '../components/TopBar'
 import { useFlow } from '../flowState'
-import { MAX_RAW, riskProfiles } from '../data/mockData'
+import { useLang } from '../i18n'
+import { MAX_RAW, riskModel, riskProfiles } from '../data/mockData'
 
 const BAR = {
   red: 'bg-brand-red',
   amber: 'bg-brand-amber',
   green: 'bg-brand-green',
+}
+
+const BAR_HEX = {
+  red: '#C0392B',
+  amber: '#D98E2B',
+  green: '#1F8A4C',
 }
 
 const ACTION_BOX = {
@@ -22,31 +29,62 @@ const ACTION_BOX = {
 export default function RiskScore() {
   const navigate = useNavigate()
   const { riskLevel } = useFlow()
+  const { t, L } = useLang()
   const profile = riskProfiles[riskLevel]
 
   return (
     <>
-      <TopBar
-        title="Diversion-Risk Assessment"
-        subtitle="Auto-scored from KYC + bureau data"
-        backTo="/"
-      />
+      <TopBar title={t('s2Title')} subtitle={t('s2Subtitle')} backTo="/" />
       <Screen>
         <div className="space-y-4">
           <div className="card p-5">
             <ScoreRing
               score={profile.score}
               tone={profile.tone}
-              band={profile.band}
+              band={L(profile.band)}
+              outOfLabel={t('outOf10')}
             />
             <p className="mt-3 text-center text-[11px] text-slate-400">
-              Weighted model · raw {profile.raw} of {MAX_RAW} points
+              {t('weightedModelRaw')} {profile.raw} {t('ofPoints')} {MAX_RAW}{' '}
+              {t('points')}
             </p>
+
+            {/* Probabilistic layer: a logistic-regression model, fitted
+                offline on synthetic data, applied to the same six signals. */}
+            <div className="mt-4 border-t border-hairline pt-4">
+              <div className="mb-1.5 flex items-baseline justify-between">
+                <span className="text-[12px] font-semibold text-slate-600">
+                  {t('modeledLikelihood')}
+                </span>
+                <span
+                  className="text-[18px] font-bold tabular-nums"
+                  style={{ color: BAR_HEX[profile.tone] }}
+                >
+                  {profile.probability}%
+                </span>
+              </div>
+              <div className="relative h-2.5 overflow-hidden rounded-full bg-slate-100">
+                <div
+                  className="h-full rounded-full transition-all duration-700"
+                  style={{
+                    width: `${profile.probability}%`,
+                    backgroundColor: BAR_HEX[profile.tone],
+                  }}
+                />
+                <span className="absolute inset-y-0 left-1/2 w-px bg-slate-400/60" />
+              </div>
+              <p className="mt-1.5 text-[10px] leading-snug text-slate-400">
+                {t('modelCaption')} · {riskModel.training.samples}{' '}
+                {t('syntheticCases')} ·{' '}
+                {Math.round(riskModel.training.trainAccuracy * 100)}%{' '}
+                {t('trainAccuracy')}. {t('modelCaptionTail')}
+              </p>
+            </div>
           </div>
 
           <section>
             <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-              Why this score?
+              {t('whyThisScore')}
             </h2>
             {profile.reasons.length === 0 ? (
               <div className="flex items-start gap-2 rounded-xl bg-emerald-50/70 p-4 text-[13px] text-slate-700 ring-1 ring-brand-green/20">
@@ -54,12 +92,12 @@ export default function RiskScore() {
                   size={16}
                   className="mt-0.5 shrink-0 text-brand-green"
                 />
-                No diversion-risk flags raised on this application.
+                {t('noFlags')}
               </div>
             ) : (
               <div className="space-y-2">
                 {profile.reasons.map((r) => (
-                  <ReasonChip key={r.text} tone={r.tone} text={r.text} />
+                  <ReasonChip key={L(r.text)} tone={r.tone} text={L(r.text)} />
                 ))}
               </div>
             )}
@@ -67,17 +105,16 @@ export default function RiskScore() {
 
           <section className="card p-4">
             <h2 className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-              Score breakdown
+              {t('scoreBreakdown')}
             </h2>
             <p className="mb-3 text-[11px] leading-snug text-slate-400">
-              Six signals, each scored 0–3 and weighted. Explainable by design —
-              a manager must be able to say exactly why a case was flagged.
+              {t('scoreBreakdownNote')}
             </p>
             <div className="space-y-3">
               {profile.breakdown.map((b) => (
-                <div key={b.label}>
+                <div key={L(b.label)}>
                   <div className="mb-1 flex items-baseline justify-between text-[12px]">
-                    <span className="text-slate-600">{b.label}</span>
+                    <span className="text-slate-600">{L(b.label)}</span>
                     <span className="font-semibold text-navy">
                       {b.value.toFixed(1)}/{b.max.toFixed(1)}
                     </span>
@@ -92,7 +129,7 @@ export default function RiskScore() {
               ))}
             </div>
             <p className="mt-3 border-t border-hairline pt-2 text-[11px] text-slate-400">
-              Bands: 0–3.0 low · 3.1–6.0 medium · 6.1–10 high
+              {t('bandsLegend')}
             </p>
           </section>
 
@@ -101,16 +138,16 @@ export default function RiskScore() {
           >
             <p className="flex items-center gap-1.5 text-[13px] font-semibold text-navy">
               <AlertTriangle size={15} />
-              {profile.action.title}
+              {L(profile.action.title)}
             </p>
             <p className="mt-1 text-[12px] leading-snug text-slate-600">
-              {profile.action.body}
+              {L(profile.action.body)}
             </p>
             <button
               onClick={() => navigate(profile.action.to)}
               className={`tap mt-3 flex w-full items-center justify-center gap-2 rounded-lg px-4 py-3.5 text-[15px] font-semibold text-white shadow-md transition active:scale-[0.98] ${BAR[profile.tone]}`}
             >
-              {profile.action.cta}
+              {L(profile.action.cta)}
               <ArrowRight size={18} />
             </button>
           </section>

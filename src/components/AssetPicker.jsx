@@ -1,12 +1,14 @@
+import { useLang } from '../i18n'
 import { assetTypes } from '../data/assetTypes'
 
 // Standardises what is being checked. Pre-selected from the sanctioned loan
 // purpose; the officer can correct it if what is on site differs.
 export default function AssetPicker({ selectedId, onSelect }) {
+  const { t, L } = useLang()
   return (
     <section className="card p-4">
       <h2 className="mb-2.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-        Asset type being verified
+        {t('assetTypeVerifying')}
       </h2>
       <div className="grid grid-cols-3 gap-2">
         {assetTypes.map((a) => {
@@ -27,7 +29,7 @@ export default function AssetPicker({ selectedId, onSelect }) {
                   active ? 'font-semibold text-navy' : 'text-slate-500'
                 }`}
               >
-                {a.label}
+                {L(a.label)}
               </span>
             </button>
           )

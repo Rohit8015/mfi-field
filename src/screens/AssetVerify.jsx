@@ -12,10 +12,11 @@ import ProgressStepper from '../components/ProgressStepper'
 import Screen from '../components/Screen'
 import TopBar from '../components/TopBar'
 import { useFlow } from '../flowState'
+import { useLang } from '../i18n'
 import { assetTypes } from '../data/assetTypes'
 import { borrower, gps, photo, selfie } from '../data/mockData'
 
-function CapturedPhoto({ filename, timestamp, onRetake, height }) {
+function CapturedPhoto({ filename, timestamp, onRetake, height, t }) {
   return (
     <section className="card overflow-hidden p-0">
       <div
@@ -32,13 +33,13 @@ function CapturedPhoto({ filename, timestamp, onRetake, height }) {
       <div className="flex items-center justify-between px-4 py-2">
         <span className="flex items-center gap-1.5 text-[12px] font-semibold text-brand-green">
           <CheckCircle2 size={14} />
-          Captured
+          {t('captured')}
         </span>
         <button
           onClick={onRetake}
           className="tap px-2 text-[11px] font-semibold text-slate-400"
         >
-          Retake
+          {t('retake')}
         </button>
       </div>
     </section>
@@ -47,6 +48,7 @@ function CapturedPhoto({ filename, timestamp, onRetake, height }) {
 
 export default function AssetVerify() {
   const navigate = useNavigate()
+  const { t, L } = useLang()
   const {
     locationMatch,
     setLocationMatch,
@@ -60,12 +62,13 @@ export default function AssetVerify() {
 
   const loc = locationMatch ? gps.match : gps.mismatch
   const asset = assetTypes.find((a) => a.id === assetTypeId) ?? assetTypes[0]
+  const assetLabel = L(asset.label)
 
   return (
     <>
       <TopBar
-        title={`Asset Verification — ${borrower.name}`}
-        subtitle="Home visit · 2:00 PM"
+        title={`${t('s5Title')} — ${L(borrower.name)}`}
+        subtitle={t('s5Subtitle')}
         backTo="/tasks"
       />
       <Screen>
@@ -78,13 +81,13 @@ export default function AssetVerify() {
             </div>
             <div className="min-w-0">
               <p className="text-[14px] font-semibold text-navy">
-                {borrower.name}
+                {L(borrower.name)}
               </p>
               <p className="text-[12px] text-slate-500">
-                Aadhaar {borrower.aadhaarShort}
+                {t('aadhaar')} {borrower.aadhaarShort}
               </p>
               <p className="text-[12px] text-slate-500">
-                Purpose: {asset.label}
+                {t('purpose')}: {assetLabel}
               </p>
             </div>
           </section>
@@ -101,20 +104,20 @@ export default function AssetVerify() {
             <div className="mb-2 flex items-center justify-between">
               <h2 className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                 <MapPin size={13} />
-                Location auto-capture
+                {t('locationCapture')}
               </h2>
               <button
                 onClick={() => setLocationMatch((v) => !v)}
                 className="rounded-full bg-white/70 px-2.5 py-1.5 text-[10px] font-semibold text-slate-500 ring-1 ring-slate-300"
               >
-                Demo: toggle
+                {t('demoToggle')}
               </button>
             </div>
             <p className="text-[12px] text-slate-700">
-              📍 Current: {loc.current}
+              📍 {t('current')}: {loc.current}
             </p>
             <p className="text-[12px] text-slate-600">
-              Registered address: {loc.registered}
+              {t('registeredAddress')}: {loc.registered}
             </p>
             <p
               className={`mt-2 flex items-center gap-1.5 text-[13px] font-semibold ${
@@ -122,7 +125,8 @@ export default function AssetVerify() {
               }`}
             >
               {loc.ok ? <CheckCircle2 size={15} /> : <XCircle size={15} />}
-              Distance: {loc.distance} — {loc.verdict}
+              {t('distance')}: {loc.distance} —{' '}
+              {loc.ok ? t('locationMatches') : t('locationNoMatch')}
             </p>
           </section>
 
@@ -137,15 +141,15 @@ export default function AssetVerify() {
             >
               <Camera size={40} className="text-navy/60" />
               <span className="text-[14px] font-semibold text-navy">
-                Tap to photograph the funded asset
+                {t('tapPhotographAsset')}
               </span>
               <span className="text-[12px] leading-snug text-slate-500">
-                Ensure the <strong>{asset.label.toLowerCase()}</strong> is
-                visible and clearly identifiable
+                {t('ensureAsset').replace('{asset}', assetLabel)}
               </span>
             </button>
           ) : (
             <CapturedPhoto
+              t={t}
               filename={photo.filename}
               timestamp={photo.timestamp}
               height={224}
@@ -166,14 +170,15 @@ export default function AssetVerify() {
               >
                 <SwitchCamera size={28} className="text-navy/60" />
                 <span className="text-[13px] font-semibold text-navy">
-                  Take a verification selfie with the borrower
+                  {t('takeSelfie')}
                 </span>
                 <span className="text-[11px] leading-snug text-slate-500">
-                  Front camera · confirms the officer was at the asset location
+                  {t('selfieCaption')}
                 </span>
               </button>
             ) : (
               <CapturedPhoto
+                t={t}
                 filename={selfie.filename}
                 timestamp={selfie.timestamp}
                 height={144}
@@ -186,7 +191,7 @@ export default function AssetVerify() {
               onClick={() => navigate('/verify-operator')}
               className="tap flex w-full items-center justify-center gap-2 rounded-lg bg-navy px-4 py-3.5 text-[15px] font-semibold text-white shadow-md transition active:scale-[0.98]"
             >
-              Verify Operator Identity
+              {t('verifyOperator')}
               <ArrowRight size={18} />
             </button>
           )}

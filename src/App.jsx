@@ -1,6 +1,7 @@
 import { Route, Routes, useLocation } from 'react-router-dom'
 import ScreenMenu from './components/ScreenMenu'
 import { FlowProvider } from './flowState'
+import { LanguageProvider } from './i18n'
 import SplashLogin from './screens/SplashLogin'
 import LoanSummary from './screens/LoanSummary'
 import RiskScore from './screens/RiskScore'
@@ -15,6 +16,7 @@ export default function App() {
   const location = useLocation()
 
   return (
+    <LanguageProvider>
     <FlowProvider>
       <div className="flex min-h-screen items-center justify-center p-0 sm:p-6">
         {/* Phone frame — the whole prototype lives inside a 390px viewport */}
@@ -40,5 +42,6 @@ export default function App() {
         </div>
       </div>
     </FlowProvider>
+    </LanguageProvider>
   )
 }

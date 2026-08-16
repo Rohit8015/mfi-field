@@ -1,12 +1,14 @@
+import { useLang } from '../i18n'
 import { loanHistory } from '../data/mockData'
 
 // Past loans as connected dots. The ₹25K → ₹60K jump is the loan-size-jump
 // signal made visible before any score is shown.
 export default function LoanTimeline() {
+  const { t } = useLang()
   return (
     <section className="card p-4">
       <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-        Borrowing history
+        {t('borrowingHistory')}
       </h2>
       <div className="flex items-start">
         {loanHistory.map((l, i) => {
@@ -31,7 +33,7 @@ export default function LoanTimeline() {
                 <span className="text-[10px] text-slate-400">{l.year}</span>
                 {flagged && (
                   <span className="mt-1 rounded-full bg-red-50 px-1.5 py-0.5 text-[9px] font-bold text-brand-red">
-                    🔴 Flagged
+                    🔴 {t('flagged')}
                   </span>
                 )}
               </div>
@@ -49,8 +51,7 @@ export default function LoanTimeline() {
         })}
       </div>
       <p className="mt-3 border-t border-hairline pt-2 text-[11px] leading-snug text-slate-500">
-        Current request is <strong className="text-brand-red">2.4x</strong> her
-        last loan — the single largest contributor to the risk score.
+        {t('timelineNote')}
       </p>
     </section>
   )

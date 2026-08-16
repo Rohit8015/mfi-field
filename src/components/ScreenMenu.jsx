@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { useLang } from '../i18n'
 import { screens } from '../data/mockData'
 
 // Demo-only shortcut: lets an evaluator jump straight to any screen without
@@ -9,6 +10,7 @@ export default function ScreenMenu() {
   const [open, setOpen] = useState(false)
   const navigate = useNavigate()
   const { pathname } = useLocation()
+  const { t, L } = useLang()
 
   const go = (to) => {
     setOpen(false)
@@ -27,7 +29,7 @@ export default function ScreenMenu() {
       {open && (
         <nav className="toast-in absolute bottom-20 right-4 z-40 max-h-[70%] w-56 overflow-y-auto rounded-xl bg-white shadow-xl ring-1 ring-slate-200">
           <p className="sticky top-0 border-b border-hairline bg-white px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-            Jump to screen
+            {t('jumpToScreen')}
           </p>
           {screens.map((s) => (
             <button
@@ -40,7 +42,7 @@ export default function ScreenMenu() {
               <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[11px] font-semibold text-slate-500">
                 {s.n}
               </span>
-              {s.label}
+              {L(s.label)}
             </button>
           ))}
         </nav>
@@ -48,7 +50,7 @@ export default function ScreenMenu() {
 
       <button
         onClick={() => setOpen((v) => !v)}
-        aria-label="Jump to screen"
+        aria-label={t('jumpToScreen')}
         className="absolute bottom-5 right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-navy text-white shadow-lg transition active:scale-95"
       >
         {open ? <X size={20} /> : <Menu size={20} />}

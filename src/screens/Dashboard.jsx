@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight, TrendingUp } from 'lucide-react'
 import Screen from '../components/Screen'
 import StatusBadge from '../components/StatusBadge'
 import TopBar from '../components/TopBar'
+import { useLang } from '../i18n'
 import { dashboardActivity, dashboardStats, riskTrend } from '../data/mockData'
 
 const STAT_TONE = {
@@ -11,6 +12,8 @@ const STAT_TONE = {
   red: 'border-brand-red/25 bg-red-50 text-brand-red',
 }
 
+const STAT_KEY = { green: 'statVerified', amber: 'statPending', red: 'statEscalated' }
+
 function trendColor(v) {
   if (v <= 3) return 'bg-brand-green'
   if (v <= 6) return 'bg-brand-amber'
@@ -18,13 +21,14 @@ function trendColor(v) {
 }
 
 export default function Dashboard() {
+  const { t, L } = useLang()
   const [expanded, setExpanded] = useState(null)
 
   return (
     <>
       <TopBar
-        title="Branch Dashboard"
-        subtitle="Verification overview"
+        title={t('s8Title')}
+        subtitle={t('s8Subtitle')}
         backTo="/tasks"
         role="manager"
       />
@@ -32,11 +36,11 @@ export default function Dashboard() {
         <div className="mb-3 grid grid-cols-3 gap-2">
           {dashboardStats.map((s) => (
             <div
-              key={s.label}
+              key={s.tone}
               className={`rounded-xl border px-2 py-3 text-center ${STAT_TONE[s.tone]}`}
             >
               <p className="text-2xl font-bold leading-none">{s.count}</p>
-              <p className="mt-1 text-[11px] font-semibold">{s.label}</p>
+              <p className="mt-1 text-[11px] font-semibold">{t(STAT_KEY[s.tone])}</p>
             </div>
           ))}
         </div>
@@ -45,13 +49,13 @@ export default function Dashboard() {
             case. */}
         <section className="card mb-4 p-4">
           <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-            Branch risk score trend (4 weeks)
+            {t('riskTrendTitle')}
           </h2>
           <div className="space-y-2">
-            {riskTrend.map((w) => (
-              <div key={w.label} className="flex items-center gap-2">
-                <span className="w-12 shrink-0 text-[11px] text-slate-500">
-                  {w.label}
+            {riskTrend.map((w, i) => (
+              <div key={i} className="flex items-center gap-2">
+                <span className="w-14 shrink-0 text-[11px] text-slate-500">
+                  {t('week')} {i + 1}
                 </span>
                 <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100">
                   <div
@@ -67,12 +71,12 @@ export default function Dashboard() {
           </div>
           <p className="mt-3 flex items-center gap-1.5 border-t border-hairline pt-2 text-[11px] font-semibold text-brand-red">
             <TrendingUp size={13} />
-            Rising — review branch-level sourcing, not just individual cases
+            {t('trendRising')}
           </p>
         </section>
 
         <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-          This week's activity
+          {t('weeksActivity')}
         </h2>
 
         <div className="space-y-2">
@@ -90,14 +94,16 @@ export default function Dashboard() {
                 >
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[13px] font-semibold text-navy">
-                      {row.name}
+                      {L(row.name)}
                     </p>
                     <p className="truncate text-[11px] text-slate-500">
-                      {row.purpose} · {row.date}
+                      {L(row.purpose)} · {row.date}
                     </p>
                   </div>
                   <StatusBadge tone={tone}>
-                    {row.status === 'verified' ? 'Verified' : '🔴 Escalated'}
+                    {row.status === 'verified'
+                      ? t('badgeVerified')
+                      : t('badgeEscalated')}
                   </StatusBadge>
                   {row.expandable &&
                     (open ? (
@@ -115,7 +121,7 @@ export default function Dashboard() {
 
                 {row.status === 'escalated' && !row.expandable && (
                   <p className="border-t border-hairline px-3.5 py-2 text-[11px] text-brand-red">
-                    {row.statusLabel}
+                    {L(row.statusLabel)}
                   </p>
                 )}
 
@@ -130,17 +136,17 @@ export default function Dashboard() {
                       </span>
                     </div>
                     <p className="text-[12px] font-semibold text-brand-red">
-                      {row.detail.reason}
+                      {L(row.detail.reason)}
                     </p>
                     <p className="mt-1 text-[12px] leading-snug text-slate-600">
-                      {row.detail.note}
+                      {L(row.detail.note)}
                     </p>
                     <div className="mt-3 grid grid-cols-2 gap-2">
-                      <button className="tap rounded-lg bg-plum px-3 text-[12px] font-semibold text-white transition active:scale-[0.98]">
-                        Schedule follow-up visit
+                      <button className="tap rounded-lg bg-plum px-3 py-2.5 text-[12px] font-semibold text-white transition active:scale-[0.98]">
+                        {t('scheduleFollowUp')}
                       </button>
-                      <button className="tap rounded-lg bg-brand-red px-3 text-[12px] font-semibold text-white transition active:scale-[0.98]">
-                        Issue formal warning
+                      <button className="tap rounded-lg bg-brand-red px-3 py-2.5 text-[12px] font-semibold text-white transition active:scale-[0.98]">
+                        {t('issueWarning')}
                       </button>
                     </div>
                   </div>

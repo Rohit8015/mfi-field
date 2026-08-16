@@ -10,7 +10,7 @@ const DURATION = 1500
 
 // Circular 0-10 dial. The arc and the number sweep up from zero together over
 // 1.5s, speedometer-style, whenever the score changes.
-export default function ScoreRing({ score, tone, band }) {
+export default function ScoreRing({ score, tone, band, outOfLabel = 'out of 10' }) {
   const size = 168
   const stroke = 14
   const radius = (size - stroke) / 2
@@ -72,7 +72,7 @@ export default function ScoreRing({ score, tone, band }) {
           <span className="text-4xl font-bold tabular-nums text-navy">
             {shown.toFixed(1)}
           </span>
-          <span className="text-xs text-slate-400">out of 10</span>
+          <span className="text-xs text-slate-400">{outOfLabel}</span>
         </div>
       </div>
       <span

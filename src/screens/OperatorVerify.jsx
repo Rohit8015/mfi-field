@@ -12,11 +12,13 @@ import ProgressStepper from '../components/ProgressStepper'
 import Screen from '../components/Screen'
 import TopBar from '../components/TopBar'
 import { useFlow } from '../flowState'
+import { useLang } from '../i18n'
 import { borrower, fingerprint } from '../data/mockData'
 
 export default function OperatorVerify() {
   const navigate = useNavigate()
   const { operatorResult, setOperatorResult } = useFlow()
+  const { t, L } = useLang()
   const [phase, setPhase] = useState('idle') // idle | scanning | done
   const timer = useRef(null)
 
@@ -38,8 +40,8 @@ export default function OperatorVerify() {
   return (
     <>
       <TopBar
-        title="Operator Verification"
-        subtitle="Confirm the borrower runs the business"
+        title={t('s6Title')}
+        subtitle={t('s6Subtitle')}
         backTo="/verify-asset"
       />
       <Screen>
@@ -48,11 +50,11 @@ export default function OperatorVerify() {
         {/* Demo control: pick which biometric outcome to simulate */}
         <div className="mb-4 flex items-center gap-2 rounded-lg bg-slate-200/70 p-1">
           <span className="pl-2 text-[11px] font-semibold text-slate-500">
-            Demo:
+            {t('demo')}:
           </span>
           {[
-            ['match', 'Match'],
-            ['mismatch', 'Mismatch'],
+            ['match', t('match')],
+            ['mismatch', t('mismatch')],
           ].map(([key, label]) => (
             <button
               key={key}
@@ -71,22 +73,22 @@ export default function OperatorVerify() {
         <div className="mb-4 grid grid-cols-2 gap-3">
           <div className="card p-4 text-center">
             <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-              KYC Record
+              {t('kycRecord')}
             </p>
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-navy/10 text-base font-bold text-navy">
               {borrower.initials}
             </div>
             <p className="mt-2 text-[13px] font-semibold text-navy">
-              {borrower.name}
+              {L(borrower.name)}
             </p>
             <p className="text-[11px] text-slate-500">
-              Aadhaar {borrower.aadhaarShort}
+              {t('aadhaar')} {borrower.aadhaarShort}
             </p>
           </div>
 
           <div className="card p-4 text-center">
             <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-              Person Present
+              {t('personPresent')}
             </p>
             <div
               className={`relative mx-auto flex h-14 w-14 items-center justify-center rounded-full ${
@@ -100,11 +102,11 @@ export default function OperatorVerify() {
             <p className="mt-2 text-[13px] font-semibold text-navy">
               {phase === 'done'
                 ? matched
-                  ? borrower.name
-                  : 'Unknown person'
-                : 'Awaiting scan'}
+                  ? L(borrower.name)
+                  : t('unknownPerson')
+                : t('awaitingScan')}
             </p>
-            <p className="text-[11px] text-slate-500">Live biometric</p>
+            <p className="text-[11px] text-slate-500">{t('liveBiometric')}</p>
           </div>
         </div>
 
@@ -119,12 +121,12 @@ export default function OperatorVerify() {
             {phase === 'scanning' ? (
               <>
                 <Loader2 size={18} className="animate-spin" />
-                Scanning…
+                {t('scanning')}
               </>
             ) : (
               <>
                 <Fingerprint size={18} />
-                Scan Fingerprint
+                {t('scanFingerprint')}
               </>
             )}
           </button>
@@ -145,15 +147,15 @@ export default function OperatorVerify() {
                 }`}
               >
                 {matched ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
-                {result.title}
+                {L(result.title)}
               </p>
               <p className="mt-1.5 text-[13px] font-medium text-slate-700">
-                {result.banner}
+                {L(result.banner)}
               </p>
               {!matched && (
                 <p className="mt-1 flex items-start gap-1.5 text-[12px] leading-snug text-brand-red">
                   <AlertTriangle size={13} className="mt-0.5 shrink-0" />
-                  {result.detail}
+                  {L(result.detail)}
                 </p>
               )}
             </div>
@@ -164,7 +166,7 @@ export default function OperatorVerify() {
                 matched ? 'bg-brand-green' : 'bg-brand-red'
               }`}
             >
-              {matched ? 'Complete Verification' : 'Escalate to Branch Manager'}
+              {matched ? t('completeVerification') : t('escalate')}
               <ArrowRight size={18} />
             </button>
 
@@ -172,7 +174,7 @@ export default function OperatorVerify() {
               onClick={() => setPhase('idle')}
               className="tap w-full text-center text-[12px] font-semibold text-slate-400"
             >
-              Rescan
+              {t('rescan')}
             </button>
           </div>
         )}

@@ -4,15 +4,16 @@ import { useNavigate } from 'react-router-dom'
 import Screen from '../components/Screen'
 import StatusBadge from '../components/StatusBadge'
 import TopBar from '../components/TopBar'
+import { useLang } from '../i18n'
 import { visitDate, visits } from '../data/mockData'
 
 const STATUS = {
-  done: { tone: 'green', label: 'Done', icon: CheckCircle2 },
-  pending: { tone: 'amber', label: 'Pending', icon: Clock },
-  upcoming: { tone: 'grey', label: 'Upcoming', icon: Circle },
+  done: { tone: 'green', key: 'statusDone', icon: CheckCircle2 },
+  pending: { tone: 'amber', key: 'statusPending', icon: Clock },
+  upcoming: { tone: 'grey', key: 'statusUpcoming', icon: Circle },
 }
 
-function EmptyState() {
+function EmptyState({ t }) {
   return (
     <div className="mt-10 flex flex-col items-center px-6 text-center">
       <div className="relative mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-emerald-50">
@@ -21,11 +22,9 @@ function EmptyState() {
           <CheckCircle2 size={18} />
         </span>
       </div>
-      <p className="text-[15px] font-semibold text-navy">
-        No pending verifications today ✅
-      </p>
+      <p className="text-[15px] font-semibold text-navy">{t('emptyTitle')}</p>
       <p className="mt-1 text-[13px] leading-snug text-slate-500">
-        All cases verified this week. Great work!
+        {t('emptyBody')}
       </p>
     </div>
   )
@@ -33,25 +32,22 @@ function EmptyState() {
 
 export default function TaskList() {
   const navigate = useNavigate()
+  const { t, L } = useLang()
   const [empty, setEmpty] = useState(false)
 
   return (
     <>
-      <TopBar
-        title="Today's Visits"
-        subtitle={visitDate}
-        backTo="/manager-review"
-      />
+      <TopBar title={t('s4Title')} subtitle={visitDate} backTo="/manager-review" />
       <Screen>
         {/* Demo control: reveals the empty state without waiting for a day
             with no flagged cases */}
         <div className="mb-3 flex items-center gap-2 rounded-lg bg-slate-200/70 p-1">
           <span className="pl-2 text-[11px] font-semibold text-slate-500">
-            Demo:
+            {t('demo')}:
           </span>
           {[
-            [false, "Today's list"],
-            [true, 'No flagged cases'],
+            [false, t('todaysList')],
+            [true, t('noFlaggedCases')],
           ].map(([val, label]) => (
             <button
               key={label}
@@ -66,11 +62,11 @@ export default function TaskList() {
         </div>
 
         {empty ? (
-          <EmptyState />
+          <EmptyState t={t} />
         ) : (
           <>
             <div className="mb-3 rounded-lg bg-navy/5 px-4 py-2.5 text-[12px] font-medium text-navy ring-1 ring-navy/10">
-              5 visits scheduled &nbsp;|&nbsp; 1 asset verification pending
+              {t('visitsSummary')}
             </div>
 
             <div className="space-y-2.5">
@@ -90,18 +86,18 @@ export default function TaskList() {
                   >
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[14px] font-semibold text-navy">
-                        {v.name}
+                        {L(v.name)}
                       </p>
                       <p className="mt-0.5 truncate text-[12px] text-slate-500">
                         {v.flagged && '🔴 '}
-                        {v.task}
+                        {L(v.task)}
                       </p>
                       <p className="mt-1.5 text-[11px] text-slate-400">
                         {v.time}
                       </p>
                     </div>
                     <StatusBadge tone={s.tone} icon={s.icon}>
-                      {s.label}
+                      {t(s.key)}
                     </StatusBadge>
                     {clickable && (
                       <ChevronRight

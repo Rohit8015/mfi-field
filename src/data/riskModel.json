@@ -1,0 +1,31 @@
+{
+  "kind": "logistic-regression",
+  "note": "Fitted offline on synthetic data by scripts/train-risk-model.mjs. Coefficients are odds-ratios in log space. Illustrative only — no real borrower data was used.",
+  "features": [
+    "loanJump",
+    "householdLoans",
+    "foir",
+    "activityMismatch",
+    "tenure",
+    "coBorrower"
+  ],
+  "intercept": -4.878751,
+  "coefficients": {
+    "loanJump": 1.272769,
+    "householdLoans": 0.583726,
+    "foir": 0.548035,
+    "activityMismatch": 0.410038,
+    "tenure": 0.272683,
+    "coBorrower": 0.485752
+  },
+  "training": {
+    "seed": 20260815,
+    "samples": 320,
+    "positives": 78,
+    "iterations": 20000,
+    "learningRate": 0.08,
+    "l2": 0.002,
+    "trainAccuracy": 0.834,
+    "trainLogLoss": 0.388
+  }
+}

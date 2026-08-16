@@ -1,13 +1,15 @@
 import { Check } from 'lucide-react'
-
-const STEPS = ['Location & Asset Photo', 'Operator Check', 'Result']
+import { useLang } from '../i18n'
 
 // Three-step indicator across Screens 5-7 so the officer always knows where
 // she is in the verification. `current` is 1-based.
 export default function ProgressStepper({ current }) {
+  const { t } = useLang()
+  const steps = [t('stepLocationPhoto'), t('stepOperatorCheck'), t('stepResult')]
+
   return (
     <ol className="mb-4 flex items-start">
-      {STEPS.map((label, i) => {
+      {steps.map((label, i) => {
         const step = i + 1
         const done = step < current
         const active = step === current
@@ -33,7 +35,7 @@ export default function ProgressStepper({ current }) {
                 {label}
               </span>
             </div>
-            {step < STEPS.length && (
+            {step < steps.length && (
               <span
                 className={`mt-3 h-px flex-1 shrink-0 ${
                   done ? 'bg-brand-green' : 'bg-slate-300'
