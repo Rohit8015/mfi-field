@@ -1,0 +1,182 @@
+import { useEffect, useRef, useState } from 'react'
+import {
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  Fingerprint,
+  Loader2,
+  XCircle,
+} from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import ProgressStepper from '../components/ProgressStepper'
+import Screen from '../components/Screen'
+import TopBar from '../components/TopBar'
+import { useFlow } from '../flowState'
+import { borrower, fingerprint } from '../data/mockData'
+
+export default function OperatorVerify() {
+  const navigate = useNavigate()
+  const { operatorResult, setOperatorResult } = useFlow()
+  const [phase, setPhase] = useState('idle') // idle | scanning | done
+  const timer = useRef(null)
+
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  const scan = () => {
+    setPhase('scanning')
+    timer.current = setTimeout(() => setPhase('done'), 1000)
+  }
+
+  const setMode = (mode) => {
+    setOperatorResult(mode)
+    setPhase('idle')
+  }
+
+  const matched = operatorResult === 'match'
+  const result = matched ? fingerprint.match : fingerprint.mismatch
+
+  return (
+    <>
+      <TopBar
+        title="Operator Verification"
+        subtitle="Confirm the borrower runs the business"
+        backTo="/verify-asset"
+      />
+      <Screen>
+        <ProgressStepper current={2} />
+
+        {/* Demo control: pick which biometric outcome to simulate */}
+        <div className="mb-4 flex items-center gap-2 rounded-lg bg-slate-200/70 p-1">
+          <span className="pl-2 text-[11px] font-semibold text-slate-500">
+            Demo:
+          </span>
+          {[
+            ['match', 'Match'],
+            ['mismatch', 'Mismatch'],
+          ].map(([key, label]) => (
+            <button
+              key={key}
+              onClick={() => setMode(key)}
+              className={`tap flex-1 rounded-md text-xs font-semibold transition ${
+                operatorResult === key
+                  ? 'bg-white text-navy shadow-sm'
+                  : 'text-slate-500'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div className="mb-4 grid grid-cols-2 gap-3">
+          <div className="card p-4 text-center">
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+              KYC Record
+            </p>
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-navy/10 text-base font-bold text-navy">
+              {borrower.initials}
+            </div>
+            <p className="mt-2 text-[13px] font-semibold text-navy">
+              {borrower.name}
+            </p>
+            <p className="text-[11px] text-slate-500">
+              Aadhaar {borrower.aadhaarShort}
+            </p>
+          </div>
+
+          <div className="card p-4 text-center">
+            <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+              Person Present
+            </p>
+            <div
+              className={`relative mx-auto flex h-14 w-14 items-center justify-center rounded-full ${
+                phase === 'scanning'
+                  ? 'scan-pulse bg-navy/10 text-navy'
+                  : 'bg-slate-100 text-slate-400'
+              }`}
+            >
+              <Fingerprint size={26} />
+            </div>
+            <p className="mt-2 text-[13px] font-semibold text-navy">
+              {phase === 'done'
+                ? matched
+                  ? borrower.name
+                  : 'Unknown person'
+                : 'Awaiting scan'}
+            </p>
+            <p className="text-[11px] text-slate-500">Live biometric</p>
+          </div>
+        </div>
+
+        {/* Simulated fingerprint reader — a 1 second delay, then a scripted
+            result. No biometric hardware is used. */}
+        {phase !== 'done' && (
+          <button
+            onClick={scan}
+            disabled={phase === 'scanning'}
+            className="tap flex w-full items-center justify-center gap-2 rounded-lg bg-navy px-4 py-3.5 text-[15px] font-semibold text-white shadow-md transition active:scale-[0.98] disabled:opacity-70"
+          >
+            {phase === 'scanning' ? (
+              <>
+                <Loader2 size={18} className="animate-spin" />
+                Scanning…
+              </>
+            ) : (
+              <>
+                <Fingerprint size={18} />
+                Scan Fingerprint
+              </>
+            )}
+          </button>
+        )}
+
+        {phase === 'done' && (
+          <div className="space-y-3">
+            <div
+              className={`rounded-xl border p-4 ${
+                matched
+                  ? 'border-brand-green/25 bg-emerald-50'
+                  : 'border-brand-red/25 bg-red-50'
+              }`}
+            >
+              <p
+                className={`flex items-center gap-1.5 text-[14px] font-bold ${
+                  matched ? 'text-brand-green' : 'text-brand-red'
+                }`}
+              >
+                {matched ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
+                {result.title}
+              </p>
+              <p className="mt-1.5 text-[13px] font-medium text-slate-700">
+                {result.banner}
+              </p>
+              {!matched && (
+                <p className="mt-1 flex items-start gap-1.5 text-[12px] leading-snug text-brand-red">
+                  <AlertTriangle size={13} className="mt-0.5 shrink-0" />
+                  {result.detail}
+                </p>
+              )}
+            </div>
+
+            <button
+              onClick={() => navigate('/verification-result')}
+              className={`tap flex w-full items-center justify-center gap-2 rounded-lg px-4 py-3.5 text-[15px] font-semibold text-white shadow-md transition active:scale-[0.98] ${
+                matched ? 'bg-brand-green' : 'bg-brand-red'
+              }`}
+            >
+              {matched ? 'Complete Verification' : 'Escalate to Branch Manager'}
+              <ArrowRight size={18} />
+            </button>
+
+            <button
+              onClick={() => setPhase('idle')}
+              className="tap w-full text-center text-[12px] font-semibold text-slate-400"
+            >
+              Rescan
+            </button>
+          </div>
+        )}
+      </Screen>
+    </>
+  )
+}
