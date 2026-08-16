@@ -87,29 +87,58 @@ export default function VerificationResult() {
             </div>
           </div>
 
-          {/* One-glance comparison for the branch manager: what was captured
-              against what was sanctioned. */}
-          <section className="grid grid-cols-2 gap-3">
-            <div className="card overflow-hidden p-0">
-              <div className="relative flex h-24 items-center justify-center bg-gradient-to-br from-slate-500 to-slate-700">
-                <span className="px-2 text-center text-[10px] font-medium leading-tight text-white/90">
-                  📷 {t('capturedPhoto')}
-                </span>
+          {/* Stated vs. captured visual truth panel */}
+          <section className="card overflow-hidden border-slate-950 bg-gradient-to-b from-slate-900 to-slate-800 p-4">
+            <h3 className="mb-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              {t('systemAudit')}
+            </h3>
+            <div className="relative grid grid-cols-2 gap-3">
+              {/* Middle crossover badge */}
+              <div className="absolute left-1/2 top-1/2 z-20 flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-slate-700 bg-slate-900 shadow-lg">
+                <span className="text-[10px] font-extrabold text-teal-400">VS</span>
               </div>
-              <p className="truncate px-2 py-1.5 text-center text-[10px] text-slate-500">
-                {photo.filename}
-              </p>
-            </div>
-            <div className="card overflow-hidden p-0">
-              <div className="flex h-24 flex-col items-center justify-center gap-1 bg-slate-50">
-                <span className="text-2xl leading-none">{asset.emoji}</span>
-                <span className="text-[11px] font-semibold text-navy">
+
+              {/* Sanctioned profile */}
+              <div className="flex flex-col items-center rounded-xl border border-slate-700 bg-slate-800/80 p-3">
+                <span className="mb-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
+                  {t('sanctioned')}
+                </span>
+                <div className="flex h-12 w-12 items-center justify-center rounded-full border border-emerald-500/25 bg-emerald-500/10 text-2xl">
+                  {asset.emoji}
+                </div>
+                <p className="mt-2 w-full truncate text-center text-[12px] font-bold text-white">
                   {assetLabel}
-                </span>
+                </p>
+                <p className="text-[9px] font-semibold text-slate-400">
+                  {t('statedPurpose')}
+                </p>
               </div>
-              <p className="px-2 py-1.5 text-center text-[10px] text-slate-500">
-                {t('statedPurpose')}
-              </p>
+
+              {/* Field reality */}
+              <div
+                className={`flex flex-col items-center rounded-xl border p-3 ${
+                  escalated
+                    ? 'border-red-900/40 bg-red-950/40'
+                    : 'border-emerald-900/40 bg-emerald-950/40'
+                }`}
+              >
+                <span className="mb-2 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
+                  {t('fieldReality')}
+                </span>
+                <div className="relative flex h-12 w-16 items-center justify-center overflow-hidden rounded-md border border-slate-600 bg-slate-700 text-[10px] font-black text-white">
+                  📷 {t('photoLabel')}
+                </div>
+                <p
+                  className={`mt-2 w-full truncate text-center text-[12px] font-bold ${
+                    escalated ? 'text-red-400' : 'text-emerald-400'
+                  }`}
+                >
+                  {escalated ? t('vsMismatch') : t('vsMatch')}
+                </p>
+                <p className="text-[9px] font-semibold text-slate-400">
+                  {escalated ? t('nonBorrower') : t('aadhaarVerified')}
+                </p>
+              </div>
             </div>
           </section>
 

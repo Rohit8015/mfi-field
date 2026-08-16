@@ -16,16 +16,26 @@ import { useLang } from '../i18n'
 import { assetTypes } from '../data/assetTypes'
 import { borrower, gps, photo, selfie } from '../data/mockData'
 
-function CapturedPhoto({ filename, timestamp, onRetake, height, t }) {
+function CapturedPhoto({ filename, timestamp, onRetake, height, t, coords }) {
   return (
     <section className="card overflow-hidden p-0">
       <div
-        className="relative flex items-center justify-center bg-gradient-to-br from-slate-500 to-slate-700"
+        className="relative flex items-center justify-center bg-gradient-to-br from-slate-600 to-slate-900"
         style={{ height }}
       >
-        <span className="px-6 text-center text-[13px] font-medium text-white/90">
+        {/* Corner framing brackets */}
+        <span className="pointer-events-none absolute inset-3 rounded-lg [background:linear-gradient(#fff_0_0)_left_top,linear-gradient(#fff_0_0)_left_top,linear-gradient(#fff_0_0)_right_top,linear-gradient(#fff_0_0)_right_top,linear-gradient(#fff_0_0)_left_bottom,linear-gradient(#fff_0_0)_left_bottom,linear-gradient(#fff_0_0)_right_bottom,linear-gradient(#fff_0_0)_right_bottom] [background-repeat:no-repeat] [background-size:14px_2px,2px_14px] opacity-40" />
+        <span className="px-6 text-center text-[13px] font-medium text-white/85">
           📷 {filename}
         </span>
+        {/* GPS overlay, top-left */}
+        {coords && (
+          <span className="absolute left-2 top-2 rounded bg-black/55 px-2 py-1 font-mono text-[9px] leading-tight text-white">
+            📍 {coords}
+            <br />
+            {timestamp}
+          </span>
+        )}
         <span className="absolute bottom-2 right-2 rounded bg-black/60 px-2 py-1 text-[10px] font-medium text-white">
           {timestamp}
         </span>
@@ -93,34 +103,108 @@ export default function AssetVerify() {
           </section>
 
           {/* Simulated GPS capture — coordinates are pre-set, nothing is read
-              from the device. */}
+              from the device. Rendered as an interactive vector micro-map. */}
           <section
-            className={`rounded-xl border p-4 ${
+            className={`rounded-2xl border p-4 shadow-sm transition-all duration-300 ${
               loc.ok
-                ? 'border-brand-green/25 bg-emerald-50'
-                : 'border-brand-red/25 bg-red-50'
+                ? 'border-emerald-100 bg-emerald-50/50'
+                : 'border-red-100 bg-red-50/50'
             }`}
           >
-            <div className="mb-2 flex items-center justify-between">
-              <h2 className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                <MapPin size={13} />
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <MapPin size={13} className="text-navy" />
                 {t('locationCapture')}
               </h2>
               <button
                 onClick={() => setLocationMatch((v) => !v)}
-                className="rounded-full bg-white/70 px-2.5 py-1.5 text-[10px] font-semibold text-slate-500 ring-1 ring-slate-300"
+                className="tap rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-bold text-navy shadow-sm transition active:scale-95"
               >
-                {t('demoToggle')}
+                🔄 {t('demoToggle')}
               </button>
             </div>
-            <p className="text-[12px] text-slate-700">
-              📍 {t('current')}: {loc.current}
+
+            {/* Simulated grid mini-map */}
+            <div className="relative mb-3 h-28 w-full overflow-hidden rounded-xl border border-slate-200 bg-white">
+              <div
+                className="absolute inset-0"
+                style={{
+                  backgroundImage:
+                    'linear-gradient(to right,#f1f5f9 1px,transparent 1px),linear-gradient(to bottom,#f1f5f9 1px,transparent 1px)',
+                  backgroundSize: '16px 16px',
+                }}
+              />
+
+              <svg className="absolute inset-0 h-full w-full overflow-visible">
+                {/* Connection path */}
+                <line
+                  x1="120"
+                  y1="40"
+                  x2={locationMatch ? '120' : '210'}
+                  y2={locationMatch ? '40' : '75'}
+                  stroke={locationMatch ? '#1f8a4c' : '#c0392b'}
+                  strokeWidth="2.5"
+                  strokeDasharray="4 4"
+                  className="transition-all duration-[750ms]"
+                />
+
+                {/* Registered residence marker */}
+                <g transform="translate(120, 40)">
+                  <circle r="12" className="animate-ping fill-emerald-100 opacity-60" />
+                  <circle r="5" className="fill-brand-green" />
+                  <text x="12" y="4" className="text-[9px] font-black fill-slate-700">
+                    STATED
+                  </text>
+                </g>
+
+                {/* Actual GPS marker */}
+                <g
+                  transform={
+                    locationMatch ? 'translate(120, 40)' : 'translate(210, 75)'
+                  }
+                  className="transition-all duration-[750ms]"
+                >
+                  <circle
+                    r="12"
+                    className={
+                      locationMatch
+                        ? 'fill-emerald-100 opacity-0'
+                        : 'animate-ping fill-red-100 opacity-65'
+                    }
+                  />
+                  <circle
+                    r="5"
+                    className={locationMatch ? 'fill-brand-green' : 'fill-brand-red'}
+                  />
+                  {!locationMatch && (
+                    <text
+                      x="-12"
+                      y="16"
+                      textAnchor="middle"
+                      className="text-[9px] font-black fill-brand-red"
+                    >
+                      ACTUAL ({loc.distance})
+                    </text>
+                  )}
+                </g>
+              </svg>
+            </div>
+
+            <p className="text-[12px] font-semibold text-slate-700">
+              📍 {t('current')}:{' '}
+              <span className="rounded border border-slate-100 bg-white px-1.5 py-0.5 font-mono text-[11px]">
+                {loc.current}
+              </span>
             </p>
-            <p className="text-[12px] text-slate-600">
-              {t('registeredAddress')}: {loc.registered}
+            <p className="mt-1 text-[12px] text-slate-600">
+              🏠 {t('registeredAddress')}:{' '}
+              <span className="rounded border border-slate-100 bg-white px-1.5 py-0.5 font-mono text-[11px]">
+                {loc.registered}
+              </span>
             </p>
+
             <p
-              className={`mt-2 flex items-center gap-1.5 text-[13px] font-semibold ${
+              className={`mt-2.5 flex items-center gap-1.5 text-[13px] font-bold ${
                 loc.ok ? 'text-brand-green' : 'text-brand-red'
               }`}
             >
@@ -137,19 +221,32 @@ export default function AssetVerify() {
           {!photoCaptured ? (
             <button
               onClick={() => setPhotoCaptured(true)}
-              className="flex h-56 w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-white/60 px-6 text-center transition active:scale-[0.99]"
+              className="relative flex h-60 w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-br from-slate-800 to-slate-950 px-6 text-center transition active:scale-[0.99]"
             >
-              <Camera size={40} className="text-navy/60" />
-              <span className="text-[14px] font-semibold text-navy">
+              {/* Viewfinder corner brackets */}
+              <span className="pointer-events-none absolute inset-4 rounded-lg [background:linear-gradient(#fff_0_0)_left_top,linear-gradient(#fff_0_0)_left_top,linear-gradient(#fff_0_0)_right_top,linear-gradient(#fff_0_0)_right_top,linear-gradient(#fff_0_0)_left_bottom,linear-gradient(#fff_0_0)_left_bottom,linear-gradient(#fff_0_0)_right_bottom,linear-gradient(#fff_0_0)_right_bottom] [background-repeat:no-repeat] [background-size:18px_2px,2px_18px] opacity-50" />
+              {/* GPS overlay */}
+              <span className="absolute left-3 top-3 rounded bg-black/50 px-2 py-1 font-mono text-[9px] leading-tight text-white/90">
+                📍 {loc.current}
+                <br />
+                {photo.timestamp}
+              </span>
+              <Camera size={34} className="text-white/70" />
+              <span className="text-[13px] font-semibold text-white">
                 {t('tapPhotographAsset')}
               </span>
-              <span className="text-[12px] leading-snug text-slate-500">
+              <span className="max-w-[85%] text-[11px] leading-snug text-white/60">
                 {t('ensureAsset').replace('{asset}', assetLabel)}
+              </span>
+              {/* Shutter button */}
+              <span className="mt-2 flex h-12 w-12 items-center justify-center rounded-full bg-white/20 ring-2 ring-white/70">
+                <span className="h-9 w-9 rounded-full bg-white" />
               </span>
             </button>
           ) : (
             <CapturedPhoto
               t={t}
+              coords={loc.current}
               filename={photo.filename}
               timestamp={photo.timestamp}
               height={224}

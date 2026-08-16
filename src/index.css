@@ -131,6 +131,23 @@ body {
   animation: sms-up 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Sweeping scan line for the biometric HUD */
+@keyframes scan-line {
+  0% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(60px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.animate-scan-line {
+  animation: scan-line 2s infinite linear;
+}
+
 /* Hide the scrollbar inside the phone frame but keep scrolling */
 .phone-scroll {
   scrollbar-width: none;
@@ -144,7 +161,8 @@ body {
   .slide-back,
   .toast-in,
   .sms-up,
-  .scan-pulse::after {
+  .scan-pulse::after,
+  .animate-scan-line {
     animation: none;
   }
 }

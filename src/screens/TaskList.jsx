@@ -80,7 +80,7 @@ export default function TaskList() {
                     disabled={!clickable}
                     className={`card tap flex w-full items-center gap-3 p-4 text-left transition ${
                       v.flagged
-                        ? 'border-l-4 border-l-brand-red shadow-lg'
+                        ? 'bg-gradient-to-r from-red-50/75 to-white shadow-md ring-1 ring-red-500/10'
                         : ''
                     } ${clickable ? 'active:scale-[0.99]' : 'opacity-95'}`}
                   >

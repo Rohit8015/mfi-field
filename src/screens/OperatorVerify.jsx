@@ -71,42 +71,66 @@ export default function OperatorVerify() {
         </div>
 
         <div className="mb-4 grid grid-cols-2 gap-3">
-          <div className="card p-4 text-center">
-            <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+          {/* KYC registry card */}
+          <div className="card bg-gradient-to-b from-white to-slate-50/50 p-4 text-center">
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
               {t('kycRecord')}
             </p>
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-navy/10 text-base font-bold text-navy">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-navy/10 text-base font-bold text-navy ring-4 ring-navy/5">
               {borrower.initials}
             </div>
-            <p className="mt-2 text-[13px] font-semibold text-navy">
+            <p className="mt-2 text-[13px] font-extrabold text-navy">
               {L(borrower.name)}
             </p>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] font-semibold text-slate-500">
               {t('aadhaar')} {borrower.aadhaarShort}
             </p>
           </div>
 
-          <div className="card p-4 text-center">
-            <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+          {/* Living scanner card */}
+          <div className="card relative overflow-hidden border-slate-800 bg-slate-900 p-4 text-center">
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-teal-400">
               {t('personPresent')}
             </p>
-            <div
-              className={`relative mx-auto flex h-14 w-14 items-center justify-center rounded-full ${
-                phase === 'scanning'
-                  ? 'scan-pulse bg-navy/10 text-navy'
-                  : 'bg-slate-100 text-slate-400'
+
+            <div className="relative mx-auto flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-slate-700 bg-slate-800 shadow-inner">
+              {phase === 'scanning' && (
+                <div className="absolute left-0 right-0 top-0 z-10 h-1 animate-scan-line bg-gradient-to-r from-transparent via-teal-400 to-transparent shadow-[0_0_12px_#2dd4bf]" />
+              )}
+              <Fingerprint
+                size={32}
+                className={`transition-colors duration-300 ${
+                  phase === 'scanning'
+                    ? 'animate-pulse text-teal-400'
+                    : phase === 'done'
+                      ? matched
+                        ? 'text-emerald-400'
+                        : 'text-red-400'
+                      : 'text-slate-500'
+                }`}
+              />
+            </div>
+
+            <p
+              className={`mt-2 text-[13px] font-extrabold ${
+                phase === 'done'
+                  ? matched
+                    ? 'text-emerald-400'
+                    : 'text-red-400'
+                  : 'text-slate-200'
               }`}
             >
-              <Fingerprint size={26} />
-            </div>
-            <p className="mt-2 text-[13px] font-semibold text-navy">
               {phase === 'done'
                 ? matched
                   ? L(borrower.name)
                   : t('unknownPerson')
-                : t('awaitingScan')}
+                : phase === 'scanning'
+                  ? t('analyzing')
+                  : t('awaitingScan')}
             </p>
-            <p className="text-[11px] text-slate-500">{t('liveBiometric')}</p>
+            <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+              {t('liveBiometric')}
+            </p>
           </div>
         </div>
 

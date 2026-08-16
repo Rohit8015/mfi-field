@@ -2,7 +2,7 @@ import { AlertTriangle, ArrowRight, CheckCircle2 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import ReasonChip from '../components/ReasonChip'
 import Screen from '../components/Screen'
-import ScoreRing from '../components/ScoreRing'
+import ScoreGauge from '../components/ScoreGauge'
 import TopBar from '../components/TopBar'
 import { useFlow } from '../flowState'
 import { useLang } from '../i18n'
@@ -38,32 +38,41 @@ export default function RiskScore() {
       <Screen>
         <div className="space-y-4">
           <div className="card p-5">
-            <ScoreRing
+            <p className="mb-1 text-center text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              {t('s2Title')}
+            </p>
+            <ScoreGauge
               score={profile.score}
               tone={profile.tone}
               band={L(profile.band)}
-              outOfLabel={t('outOf10')}
+              lowLabel={t('gaugeLow')}
+              highLabel={t('gaugeHigh')}
             />
-            <p className="mt-3 text-center text-[11px] text-slate-400">
+            <p className="mt-2 text-center text-[11px] text-slate-400">
               {t('weightedModelRaw')} {profile.raw} {t('ofPoints')} {MAX_RAW}{' '}
               {t('points')}
             </p>
 
-            {/* Probabilistic layer: a logistic-regression model, fitted
-                offline on synthetic data, applied to the same six signals. */}
-            <div className="mt-4 border-t border-hairline pt-4">
-              <div className="mb-1.5 flex items-baseline justify-between">
-                <span className="text-[12px] font-semibold text-slate-600">
-                  {t('modeledLikelihood')}
-                </span>
+            {/* Probabilistic layer: logistic-regression likelihood as a
+                compact deterministic-probability footer bar. */}
+            <div className="-mx-5 mt-4 border-t border-hairline px-5 pt-4">
+              <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 ring-1 ring-slate-100">
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                    {t('deterministicProbability')}
+                  </p>
+                  <p className="mt-0.5 text-[10px] text-slate-400">
+                    {t('modelCaption')}
+                  </p>
+                </div>
                 <span
-                  className="text-[18px] font-bold tabular-nums"
+                  className="text-3xl font-black tabular-nums leading-none"
                   style={{ color: BAR_HEX[profile.tone] }}
                 >
                   {profile.probability}%
                 </span>
               </div>
-              <div className="relative h-2.5 overflow-hidden rounded-full bg-slate-100">
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
                 <div
                   className="h-full rounded-full transition-all duration-700"
                   style={{
@@ -71,11 +80,9 @@ export default function RiskScore() {
                     backgroundColor: BAR_HEX[profile.tone],
                   }}
                 />
-                <span className="absolute inset-y-0 left-1/2 w-px bg-slate-400/60" />
               </div>
-              <p className="mt-1.5 text-[10px] leading-snug text-slate-400">
-                {t('modelCaption')} · {riskModel.training.samples}{' '}
-                {t('syntheticCases')} ·{' '}
+              <p className="mt-2.5 text-[10px] leading-relaxed text-slate-400">
+                {riskModel.training.samples} {t('syntheticCases')} ·{' '}
                 {Math.round(riskModel.training.trainAccuracy * 100)}%{' '}
                 {t('trainAccuracy')}. {t('modelCaptionTail')}
               </p>
@@ -87,7 +94,7 @@ export default function RiskScore() {
               {t('whyThisScore')}
             </h2>
             {profile.reasons.length === 0 ? (
-              <div className="flex items-start gap-2 rounded-xl bg-emerald-50/70 p-4 text-[13px] text-slate-700 ring-1 ring-brand-green/20">
+              <div className="flex items-start gap-2 rounded-xl bg-emerald-50/70 p-4 text-[13px] font-semibold text-brand-green ring-1 ring-brand-green/20">
                 <CheckCircle2
                   size={16}
                   className="mt-0.5 shrink-0 text-brand-green"
